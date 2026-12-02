@@ -36,6 +36,15 @@ function main(): void {
   if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
     fail("entry must be a single line");
   }
+  // No padding, no control characters: a leading/trailing space or a
+  // stray control char would survive the length check above but print as
+  // a sloppy entry (and the pairwise judge reads the raw line).
+  if (ENTRY !== ENTRY.trim()) {
+    fail("entry must not have leading or trailing whitespace");
+  }
+  if (/[\u0000-\u001f\u007f]/.test(ENTRY)) {
+    fail("entry must not contain control characters");
+  }
 
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
